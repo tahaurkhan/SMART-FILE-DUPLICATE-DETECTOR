@@ -23,7 +23,7 @@ public class DuplicateFinder {
 
         // Step 1: Group by Size
         if (progressCallback != null) {
-            progressCallback.accept("-1.0|0|Grouping files by size...");
+            progressCallback.accept("0:::Grouping files by size...");
         }
         
         Map<Long, List<FileData>> sizeMap = new HashMap<>();
@@ -33,6 +33,23 @@ public class DuplicateFinder {
 
         // Step 2: Calculate total files to hash
         int totalToHash = 0;
+        for (List<FileData> sameSizeFiles : sizeMap.values()) {
+            if (sameSizeFiles.size() > 1) {
+                totalToHash += sameSizeFiles.size();
+            }
+        }
+
+        if (progressCallback != null) {
+            progressCallback.accept("0:::Found " + totalToHash + " potential duplicates. Computing hashes...");
+        }
+
+        // Step 3: Group by Hash with PROGRESS REPORTING
+        Map<String, List<FileData>> hashMap = new HashMap<>();
+        int processed = 0;
+        int hashedCount = 0;
+        int cachedCount = 0;
+        int throttleCounter = 0;
+
         for (List<FileData> sameSizeFiles : sizeMap.values()) {
             if (sameSizeFiles.size() > 1) {
                 totalToHash += sameSizeFiles.size();
@@ -80,12 +97,12 @@ public class DuplicateFinder {
                         
                         // 🔥 REPORT PROGRESS EVERY 20 FILES (prevent UI lag)
                         if (progressCallback != null && throttleCounter % 20 == 0) {
-                            double progress = (double) processed / totalToHash;
+                            int percent = (int) ((processed * 100.0) / totalToHash);
                             String shortPath = file.getName();
                             if (file.getPath().length() > 50) {
                                 shortPath = "..." + file.getPath().substring(file.getPath().length() - 47);
                             }
-                            progressCallback.accept(progress + "|" + processed + "|Hashing: " + shortPath);
+                            progressCallback.accept(processed + ":::Hashing (" + percent + "%): " + shortPath);
                         }
 
                     } catch (Exception e) {
@@ -98,7 +115,7 @@ public class DuplicateFinder {
         hashDB.save();
         
         if (progressCallback != null) {
-            progressCallback.accept("1.0|" + processed + "|Finalizing results...");
+            progressCallback.accept(processed + ":::Finalizing results...");
         }
         
         System.out.println("✅ Hash analysis complete: " + hashedCount + " hashed, " + cachedCount + " from cache");

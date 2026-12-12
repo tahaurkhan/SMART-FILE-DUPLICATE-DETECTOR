@@ -34,11 +34,17 @@ public class MainController {
     
     private Button activeButton = null;
     private boolean sidebarVisible = true;
-    private double currentZoom = 1.0;
+    private double  currentZoom    = 1.0;
     
     // View Cache to make switching tabs instant
     private Map<String, Parent> viewCache = new HashMap<>();
     private Parent dashboardView = null;
+    private SettingsController settingsController = null;
+    
+    // IDE-STYLE ZOOM ENGINE
+    private ScrollPane masterScrollPane = new ScrollPane();
+    private Group zoomGroup = new Group();
+    private StackPane centerWrapper = new StackPane();
 
     // IDE-STYLE ZOOM ENGINE
     private ScrollPane masterScrollPane = new ScrollPane();
@@ -50,7 +56,7 @@ public class MainController {
         DataStore store = new DataStore();
         com.example.pr_1_file_dupe.utils.SoundManager.setSoundEnabled(store.isSoundEnabled());
         com.example.pr_1_file_dupe.utils.SoundManager.setVolume(store.getSoundVolume());
-    
+
         if (mainLayout.getScene() != null) {
             applyActiveTheme(mainLayout.getScene(), store.isDarkTheme());
         } else {
@@ -60,14 +66,16 @@ public class MainController {
                 }
             });
         }
-            
+
         // ASSEMBLE THE MASTER SCROLL WRAPPER
+        centerWrapper.setMinWidth(0);
         centerWrapper.getChildren().add(zoomGroup);
         masterScrollPane.setContent(centerWrapper);
         masterScrollPane.setFitToWidth(true);
         masterScrollPane.setFitToHeight(true);
-        masterScrollPane.setStyle("-fx-background-color: transparent; -fx-border-color: transparent;");
-        
+        masterScrollPane.setMinWidth(0);
+        masterScrollPane.setStyle("-fx-background: -surface; -fx-background-color: transparent; -fx-border-color: transparent;");
+
         showFiles(null);
     }
         
@@ -79,17 +87,43 @@ public class MainController {
         }
     }
 
-    @FXML
+    // PLACES ALL SCREENS SAFELY INSIDE THE ZOOM ENGINE
+    private void setMainContent(Parent view) {
+        if (!zoomGroup.getChildren().isEmpty() && zoomGroup.getChildren().get(0) instanceof javafx.scene.layout.Region prev) {
+            prev.prefWidthProperty().unbind();
+            prev.prefHeightProperty().unbind();
+        }
+        if (view instanceof javafx.scene.layout.Region region) {
+            region.prefWidthProperty().bind(
+                    javafx.beans.binding.Bindings.createDoubleBinding(
+                            () -> Math.max(0, masterScrollPane.getViewportBounds().getWidth()),
+                            masterScrollPane.viewportBoundsProperty()
+                    )
+            );
+            region.prefHeightProperty().bind(
+                    javafx.beans.binding.Bindings.createDoubleBinding(
+                            () -> Math.max(0, masterScrollPane.getViewportBounds().getHeight()),
+                            masterScrollPane.viewportBoundsProperty()
+                    )
+            );
+        }
+        zoomGroup.getChildren().setAll(view);
+        if (mainLayout.getCenter() != masterScrollPane) {
+            mainLayout.setCenter(masterScrollPane);
+        }
+    }
+
+    @FXML 
     public void showFiles(ActionEvent e) {
         setActive(btnFiles);
         com.example.pr_1_file_dupe.utils.SoundManager.play(com.example.pr_1_file_dupe.utils.SoundManager.Sound.NAVIGATION);
-            
+        
         try {
             if (dashboardView == null) {
                 dashboardView = new FXMLLoader(getClass().getResource("/com/example/pr_1_file_dupe/fxml/dashboard.fxml")).load();
             }
             setMainContent(dashboardView);
-            applyZoom();
+            applyZoom(); 
         } catch (IOException ex) {
             ex.printStackTrace();
             showError("Error loading Dashboard: " + ex.getMessage());
@@ -145,6 +179,8 @@ public class MainController {
                     if (controller != null && DashboardController.lastScanResults != null) {
                         controller.generateChart(DashboardController.lastScanResults);
                     }
+                } else if (fxmlPath.contains("settings")) {
+                    settingsController = loader.getController();
                 }
                 
                 viewCache.put(fxmlPath, screen);
@@ -166,6 +202,23 @@ public class MainController {
         // Plays a clean click sound every time the sidebar changes size
         com.example.pr_1_file_dupe.utils.SoundManager.play(com.example.pr_1_file_dupe.utils.SoundManager.Sound.BUTTON_CLICK);
 
+        double currentWidth = sidebarPane.getWidth() > 0 ? sidebarPane.getWidth() : (sidebarVisible ? 170 : 64);
+        sidebarPane.setMinWidth(currentWidth);
+        sidebarPane.setPrefWidth(currentWidth);
+        sidebarPane.setMaxWidth(currentWidth);
+
+        double targetWidth = sidebarVisible ? 64 : 170;
+        if (targetWidth <= 64) {
+            if (!sidebarPane.getStyleClass().contains("sidebar-collapsed")) {
+                sidebarPane.getStyleClass().add("sidebar-collapsed");
+            }
+            if (btnFiles != null) btnFiles.setText("🗂");
+            if (btnDuplicates != null) btnDuplicates.setText("⧉");
+            if (btnCategories != null) btnCategories.setText("📊");
+            if (btnRecovery != null) btnRecovery.setText("♻");
+            if (btnSettings != null) btnSettings.setText("⚙");
+        }
+
         double targetWidth = sidebarVisible ? 45 : 170;
         Timeline timeline = new Timeline(
                 new KeyFrame(Duration.millis(200),
@@ -175,12 +228,15 @@ public class MainController {
                 )
         );
         timeline.setOnFinished(ev -> {
-            boolean nowVisible = targetWidth > 45;
-            if(btnFiles != null) btnFiles.setText(nowVisible ? "🗂  Files" : "🗂");
-            if(btnDuplicates != null) btnDuplicates.setText(nowVisible ? "⧉   Duplicates" : "⧉");
-            if(btnCategories != null) btnCategories.setText(nowVisible ? "📊  Categories" : "📊");
-            if(btnRecovery != null) btnRecovery.setText(nowVisible ? "♻  Recovery" : "♻");
-            if(btnSettings != null) btnSettings.setText(nowVisible ? "⚙  Settings" : "⚙");
+            boolean nowVisible = targetWidth > 64;
+            if (nowVisible) {
+                sidebarPane.getStyleClass().remove("sidebar-collapsed");
+                if (btnFiles != null) btnFiles.setText("🗂  Files");
+                if (btnDuplicates != null) btnDuplicates.setText("⧉  Duplicates");
+                if (btnCategories != null) btnCategories.setText("📊  Categories");
+                if (btnRecovery != null) btnRecovery.setText("♻  Recovery");
+                if (btnSettings != null) btnSettings.setText("⚙  Settings");
+            }
         });
         sidebarVisible = !sidebarVisible;
         timeline.play();
@@ -200,21 +256,18 @@ public class MainController {
         confirm.showAndWait().ifPresent(btn -> { if (btn == javafx.scene.control.ButtonType.OK) javafx.application.Platform.exit(); });
     }
 
-    @FXML public void menuRestart() {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Restart Application");
-        confirm.setHeaderText(null);
-        confirm.setContentText("Are you sure you want to restart the application?");
-        confirm.showAndWait().ifPresent(btn -> {
-            if (btn == javafx.scene.control.ButtonType.OK) {
-                HelloApplication.restart();
-            }
-        });
-    }
-
     @FXML public void menuZoomIn() { currentZoom = Math.min(currentZoom + 0.1, 2.0); applyZoom(); }
     @FXML public void menuZoomOut() { currentZoom = Math.max(currentZoom - 0.1, 0.6); applyZoom(); }
     @FXML public void menuZoomReset() { currentZoom = 1.0; applyZoom(); }
+
+    @FXML
+    public void menuToggleTheme() {
+        com.example.pr_1_file_dupe.utils.SoundManager.play(com.example.pr_1_file_dupe.utils.SoundManager.Sound.BUTTON_CLICK);
+        ThemeManager.toggle(mainLayout.getScene());
+        if (settingsController != null) {
+            settingsController.syncThemeUI();
+        }
+    }
 
     private void applyZoom() {
         if (!zoomGroup.getChildren().isEmpty()) {

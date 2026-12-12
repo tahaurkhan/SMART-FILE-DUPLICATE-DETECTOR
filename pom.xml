@@ -127,7 +127,7 @@
                                         <argument>--icon</argument><argument>src/main/resources/com/example/pr_1_file_dupe/img/logo.ico</argument>
                                         <argument>--win-shortcut</argument>
                                         <argument>--win-menu</argument>
-                                        <argument>--app-version</argument><argument>1.0.1</argument>
+                                        <argument>--app-version</argument><argument>1.0.5</argument>
                                     </arguments>
                                 </configuration>
                             </execution>
@@ -162,7 +162,7 @@
                                         
                                         <argument>--icon</argument><argument>src/main/resources/com/example/pr_1_file_dupe/img/logo.png</argument>
                                         <argument>--linux-shortcut</argument>
-                                        <argument>--app-version</argument><argument>1.0.1</argument>
+                                        <argument>--app-version</argument><argument>1.0.5</argument>
                                     </arguments>
                                 </configuration>
                             </execution>

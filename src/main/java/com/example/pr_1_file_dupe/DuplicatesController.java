@@ -111,41 +111,67 @@ public class DuplicatesController {
             }
         });
 
-        // 2. Setup Smart Dual-Action Column
-        actionCol.setCellFactory(param -> new TreeTableCell<>() {
-            private final Button actionBtn = new Button();
+        // 2. Constrain column widths to table viewport and add row interactions (double-click + context menu)
+        duplicatesTable.setColumnResizePolicy(TreeTableView.CONSTRAINED_RESIZE_POLICY);
+        duplicatesTable.setRowFactory(tv -> {
+            TreeTableRow<FileData> row = new TreeTableRow<>();
 
-            {
-                actionBtn.setCursor(javafx.scene.Cursor.HAND);
-                actionBtn.setOnAction(event -> {
-                    FileData data = getTreeTableRow().getItem();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    FileData data = row.getItem();
                     if (data != null && !"Group".equals(data.getType())) {
-                        if (isPreviewable(data.getName())) {
-                            openFilePreview(data);
-                        } else {
-                            openWithOS(data.getPath());
+                        openOrPreviewFile(data);
+                    }
+                }
+            });
+
+            ContextMenu rowMenu = new ContextMenu();
+
+            MenuItem openItem = new MenuItem("Open / Preview");
+            openItem.setOnAction(e -> {
+                FileData data = row.getItem();
+                if (data != null && !"Group".equals(data.getType())) {
+                    openOrPreviewFile(data);
+                }
+            });
+
+            MenuItem openFolderItem = new MenuItem("Open Containing Folder");
+            openFolderItem.setOnAction(e -> {
+                FileData data = row.getItem();
+                if (data != null && !"Group".equals(data.getType())) {
+                    File parent = new File(data.getPath()).getParentFile();
+                    if (parent != null && parent.exists()) {
+                        openWithOS(parent.getAbsolutePath());
+                    } else {
+                        new Alert(Alert.AlertType.ERROR, "Containing folder not found!").showAndWait();
+                    }
+                }
+            });
+
+            MenuItem keepOnlyThisItem = new MenuItem("Keep Only This (Select Other Copies)");
+            keepOnlyThisItem.setOnAction(e -> {
+                TreeItem<FileData> clickedItem = row.getTreeItem();
+                if (clickedItem != null && clickedItem.getParent() != null) {
+                    for (TreeItem<FileData> sibling : clickedItem.getParent().getChildren()) {
+                        if (sibling instanceof CheckBoxTreeItem<FileData> cbItem) {
+                            cbItem.setSelected(sibling != clickedItem);
                         }
                     }
-                });
-            }
-
-            @Override
-            protected void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                FileData rowData = getTreeTableRow() != null ? getTreeTableRow().getItem() : null;
-                
-                if (empty || rowData == null || "Group".equals(rowData.getType())) {
-                    setGraphic(null);
-                } else if (isPreviewable(rowData.getName())) {
-                    actionBtn.setText("👁 View");
-                    actionBtn.setStyle("-fx-background-color: -info; -fx-text-fill: white; -fx-background-radius: 5; -fx-font-size: 11px; -fx-font-weight: bold;");
-                    setGraphic(actionBtn);
-                } else {
-                    actionBtn.setText("↗ Open");
-                    actionBtn.setStyle("-fx-background-color: -surface-side; -fx-text-fill: -on-surface; -fx-background-radius: 5; -fx-font-size: 11px; -fx-font-weight: bold;");
-                    setGraphic(actionBtn);
+                    refreshSelectedCount();
                 }
-            }
+            });
+
+            rowMenu.getItems().addAll(openItem, openFolderItem, new SeparatorMenuItem(), keepOnlyThisItem);
+
+            row.itemProperty().addListener((obs, oldItem, newItem) -> {
+                if (newItem == null || "Group".equals(newItem.getType())) {
+                    row.setContextMenu(null);
+                } else {
+                    row.setContextMenu(rowMenu);
+                }
+            });
+
+            return row;
         });
 
         // 3. Setup Filters and Sorting
@@ -171,6 +197,14 @@ public class DuplicatesController {
         }
     }
 
+    private void openOrPreviewFile(FileData data) {
+        if (isPreviewable(data.getName())) {
+            openFilePreview(data);
+        } else {
+            openWithOS(data.getPath());
+        }
+    }
+
     private boolean isPreviewable(String fileName) {
         if (fileName == null || !fileName.contains(".")) return false;
         String ext = fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase();
@@ -187,14 +221,7 @@ public class DuplicatesController {
 
             Stage stage = new Stage();
             stage.setTitle("Preview: " + data.getName());
-            Scene scene = new Scene(root);
-            DataStore store = new DataStore();
-            if (store.isDarkTheme()) {
-                scene.getStylesheets().add(getClass().getResource("/com/example/pr_1_file_dupe/CSS/dark-theme.css").toExternalForm());
-            } else {
-                scene.getStylesheets().add(getClass().getResource("/com/example/pr_1_file_dupe/CSS/application.css").toExternalForm());
-            }
-            stage.setScene(scene);
+            stage.setScene(new Scene(root));
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.show();
         } catch (IOException e) {

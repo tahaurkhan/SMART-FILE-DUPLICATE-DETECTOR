@@ -4,34 +4,53 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<ScrollPane fitToWidth="true"
-    style="-fx-background: -surface; -fx-background-color: transparent;"
-    xmlns="http://javafx.com/javafx/21"
-    xmlns:fx="http://javafx.com/fxml/1"
-    fx:controller="com.example.pr_1_file_dupe.SettingsController">
+<ScrollPane fitToWidth="true" 
+            style="-fx-background: -surface; -fx-background-color: transparent;" 
+            xmlns="http://javafx.com/javafx/21" 
+            xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="com.example.pr_1_file_dupe.SettingsController">
 
     <content>
         <VBox spacing="25.0"
-            alignment="TOP_CENTER"
-            style="-fx-padding: 40px; -fx-background-color: -surface;">
+              alignment="TOP_CENTER"
+              style="-fx-padding: 40px; -fx-background-color: -surface;">
+            
+            <Label style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: -on-surface;" 
+                   text="Application Settings" />
+            <Label style="-fx-font-size: 14px; -fx-text-fill: -on-muted;" 
+                   text="Customize scan behavior, appearance, and protection settings" />
 
-            <Label style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: -on-surface;"
-                text="Application Settings" />
-            <Label style="-fx-font-size: 14px; -fx-text-fill: -on-muted;"
-                text="Customize scan behavior, appearance, and protection settings" />
+            <VBox spacing="20.0" 
+                  style="-fx-background-color: -surface-card; -fx-padding: 30px; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.12), 10, 0, 0, 5);">
+                
+                <Label style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -on-surface;" 
+                       text="🎨 Appearance" />
+                
+                <HBox alignment="CENTER_LEFT" spacing="16">
+                    <VBox>
+                        <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="Dark Mode" />
+                        <Label fx:id="darkModeDesc"
+                               style="-fx-text-fill: -on-muted; -fx-font-size: 12px;"
+                               text="Light mode active — bright, clean workspace" />
+                    </VBox>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <ToggleButton fx:id="darkModeToggle"
+                                  style="-fx-background-radius: 20; -fx-padding: 5 18; -fx-font-weight: bold; -fx-cursor: hand;"
+                                  text="LIGHT" />
+                </HBox>
+            </VBox>
 
-            <VBox spacing="20.0"
-                style="-fx-background-color: -surface-card; -fx-padding: 30px; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);">
-
-                <Label
-                    style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -on-surface;"
-                    text="🔍 Scan Settings" />
-
+            <VBox spacing="20.0" 
+                  style="-fx-background-color: -surface-card; -fx-padding: 30px; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.12), 10, 0, 0, 5);">
+                
+                <Label style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -on-surface;" 
+                       text="🔍 Scan Settings" />
+                
                 <VBox spacing="10.0">
-                    <Label style="-fx-font-weight: bold; -fx-font-size: 16px;"
-                        text="Comparison Algorithm" />
-                    <Label style="-fx-text-fill: -on-muted;"
-                        text="SHA-256 is highly accurate. MD5 is faster for older machines." />
+                    <Label style="-fx-font-weight: bold; -fx-font-size: 16px;" 
+                           text="Comparison Algorithm" />
+                    <Label style="-fx-text-fill: -on-muted;" 
+                           text="SHA-256 is highly accurate. MD5 is faster for older machines." />
                     <ComboBox fx:id="algoDropdown" prefWidth="250.0">
                         <items>
                             <FXCollections fx:factory="observableArrayList">
@@ -43,19 +62,19 @@
                 </VBox>
 
                 <VBox spacing="10.0" style="-fx-padding: 10 0 0 0;">
-                    <Label style="-fx-font-weight: bold; -fx-font-size: 16px;"
-                        text="File Filters" />
-                    <CheckBox fx:id="skipHiddenCheckbox"
-                        style="-fx-font-size: 14px;"
-                        text="Skip hidden files (Recommended)" />
-
-                    <CheckBox fx:id="skipSystemFilesCheckbox"
-                        style="-fx-font-size: 14px;"
-                        text="Skip system files and folders (Windows/Linux protection) ✨" />
+                    <Label style="-fx-font-weight: bold; -fx-font-size: 16px;" 
+                           text="File Filters" />
+                    <CheckBox fx:id="skipHiddenCheckbox" 
+                              style="-fx-font-size: 14px;" 
+                              text="Skip hidden files (Recommended)" />
+                    
+                    <CheckBox fx:id="skipSystemFilesCheckbox" 
+                              style="-fx-font-size: 14px;" 
+                              text="Skip system files and folders (Windows/Linux protection) ✨" />
                     <Label wrapText="true"
-                        style="-fx-text-fill: -on-muted; -fx-font-size: 12px; -fx-padding: 0 0 0 25;"
-                        text="Protects critical OS directories like /System, /boot, Program Files, etc." />
-
+                           style="-fx-text-fill: -on-muted; -fx-font-size: 12px; -fx-padding: 0 0 0 25;"
+                           text="Protects critical OS directories like /System, /boot, Program Files, etc." />
+                    
                     <HBox alignment="CENTER_LEFT" spacing="15.0" style="-fx-padding: 10 0 0 0;">
                         <Label style="-fx-font-size: 14px;" text="Ignore files smaller than:" />
                         <TextField fx:id="minSizeInput" prefWidth="80.0" promptText="e.g. 10" />
@@ -64,18 +83,17 @@
                 </VBox>
             </VBox>
 
-            <VBox spacing="20"
-                style="-fx-background-color: -surface-card; -fx-padding: 30px; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);">
-
-                <Label
-                    style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -on-surface;"
-                    text="🔊 Sound Effects" />
-
+            <VBox spacing="20" 
+                  style="-fx-background-color: -surface-card; -fx-padding: 30px; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.12), 10, 0, 0, 5);">
+                
+                <Label style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -on-surface;" 
+                       text="🔊 Sound Effects" />
+                
                 <HBox alignment="CENTER_LEFT" spacing="16">
                     <VBox>
                         <Label style="-fx-font-size: 14px;" text="Enable Sound Effects" />
                         <Label style="-fx-text-fill: -on-muted; -fx-font-size: 12px;"
-                            text="Play sounds for scans, deletions, and UI actions" />
+                               text="Play sounds for scans, deletions, and UI actions" />
                     </VBox>
                     <HBox HBox.hgrow="ALWAYS" />
                     <ToggleButton fx:id="soundToggle"
@@ -87,44 +105,22 @@
                     <Label style="-fx-font-size: 14px;" text="Volume" />
                     <HBox spacing="12" alignment="CENTER_LEFT">
                         <Label style="-fx-font-size: 12px; -fx-text-fill: -on-muted;" text="🔉" />
-                        <Slider fx:id="volumeSlider"
-                            min="0" max="100" value="50"
-                            prefWidth="200"
-                            showTickMarks="true"
-                            showTickLabels="false" />
+                        <Slider fx:id="volumeSlider" 
+                                min="0" max="100" value="50"
+                                prefWidth="200"
+                                showTickMarks="true" 
+                                showTickLabels="false" />
                         <Label style="-fx-font-size: 12px; -fx-text-fill: -on-muted;" text="🔊" />
                     </HBox>
                 </VBox>
             </VBox>
 
-            <VBox spacing="20"
-                style="-fx-background-color: -surface-card; -fx-padding: 30px; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);">
-
-                <Label
-                    style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -on-surface;"
-                    text="🎨 Theme" />
-
-                <HBox alignment="CENTER_LEFT" spacing="16">
-                    <VBox>
-                        <Label style="-fx-font-size: 14px;" text="Dark Mode" />
-                        <Label fx:id="themeDesc"
-                            style="-fx-text-fill: -on-muted; -fx-font-size: 12px;"
-                            text="Switch between light and dark appearance" />
-                    </VBox>
-                    <HBox HBox.hgrow="ALWAYS" />
-                    <ToggleButton fx:id="themeToggle"
-                        style="-fx-background-radius: 20; -fx-padding: 5 18; -fx-font-weight: bold;"
-                        text="OFF" />
-                </HBox>
-            </VBox>
-
-            <VBox spacing="20"
-                style="-fx-background-color: -surface-card; -fx-padding: 30px; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);">
-
-                <Label
-                    style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -on-surface;"
-                    text="🛡️ Safety" />
-
+            <VBox spacing="20" 
+                  style="-fx-background-color: -surface-card; -fx-padding: 30px; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.12), 10, 0, 0, 5);">
+                
+                <Label style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -on-surface;" 
+                       text="🛡️ Safety" />
+                
                 <HBox alignment="CENTER_LEFT" spacing="16">
                     <VBox>
                         <Label style="-fx-font-size: 14px;" text="Safe Mode" />
@@ -138,16 +134,16 @@
                         text="ON" />
                 </HBox>
             </VBox>
-
-            <HBox spacing="20" alignment="CENTER">
-
+            
+            <HBox spacing="20" alignment="CENTER">       
+         
                 <Button onAction="#clearHashCache"
-                    style="-fx-background-color: -surface-side; -fx-text-fill: -warning; -fx-background-radius: 8; -fx-padding: 10 20; -fx-font-weight: bold;"
-                    text="🗑 Clear Hash Cache" />
+                        style="-fx-background-color: -btn-secondary-bg; -fx-text-fill: -warning; -fx-background-radius: 8; -fx-padding: 10 20; -fx-font-weight: bold; -fx-cursor: hand;"
+                        text="🗑 Clear Hash Cache" />
             </HBox>
 
             <Label fx:id="statusLabel"
-                style="-fx-font-size: 13px; -fx-text-fill: -success; -fx-font-style: italic; -fx-padding: 10 0 0 0;" />
+                   style="-fx-font-size: 13px; -fx-text-fill: #27ae60; -fx-font-style: italic; -fx-padding: 10 0 0 0;" />
         </VBox>
     </content>
 </ScrollPane>

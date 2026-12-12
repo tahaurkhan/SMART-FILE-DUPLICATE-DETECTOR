@@ -2,22 +2,34 @@
    COLOR TOKENS — change these 5 values to retheme the whole app
    ============================================================ */
 .root {
-    -primary:        #006565;
-    -primary-light:  #e0f4f4;
-    -primary-dark:   #004444;
-    -surface:        #f8fcfd;
-    -surface-card:   #ffffff;
-    -surface-side:   #f0f4f3;
-    -on-surface:     #1a2424;
-    -on-muted:       #6b7c7c;
-    -danger:         #e74c3c;
-    -warning:        #e67e22;
-    -success:        #27ae60;
-    -info:           #2980b9;
+    -primary:           #006565;
+    -primary-light:     #e0f4f4;
+    -primary-dark:      #004444;
+    -surface:           #f8fcfd;
+    -surface-card:      #ffffff;
+    -surface-side:      #f0f4f3;
+    -surface-subtle:    #f4f4f4;
+    -border-subtle:     #d1d1d1;
+    -on-surface:        #1a2424;
+    -on-muted:          #6b7c7c;
+    -btn-secondary-bg:  #ecf0f1;
+    -btn-secondary-text:#2c3e50;
+    -pill-info-bg:      #eaf4fb;
+    -pill-warn-bg:      #fef9e7;
+    -pill-success-bg:   #eafaf1;
+    -danger:            #e74c3c;
+    -warning:           #e67e22;
+    -success:           #27ae60;
+    -info:              #2980b9;
 
     -fx-background-color: -surface;
     -fx-font-family: "Segoe UI", "Ubuntu", "Helvetica Neue", sans-serif;
     -fx-font-size: 14px;
+}
+
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: -surface;
 }
 
 /* ============================================================
@@ -49,8 +61,13 @@
    ============================================================ */
 .sidebar {
     -fx-background-color: -surface-side;
-    -fx-padding: 20 12 20 12;
-    -fx-pref-width: 160px;
+    -fx-padding: 16 6 16 6;
+}
+
+.sidebar-collapsed .nav-item,
+.sidebar-collapsed .nav-item-active {
+    -fx-padding: 10 0;
+    -fx-alignment: CENTER;
 }
 
 /* Base nav button */
@@ -63,7 +80,6 @@
     -fx-background-radius: 10;
     -fx-cursor: hand;
     -fx-pref-width: infinity;
-    -fx-min-width: 130px;
 }
 
 .nav-item:hover {
@@ -186,7 +202,7 @@
    ============================================================ */
 .toggle-filter {
     -fx-background-color: #ecf0f1;
-    -fx-text-fill: -on-muted;
+    -fx-text-fill: -on-surface;
     -fx-background-radius: 20;
     -fx-padding: 5 14;
     -fx-font-size: 12px;
@@ -358,8 +374,17 @@
     -fx-background-color: -primary-light;
 }
 
-.tree-table-row-cell:selected {
+/* Group header rows — slightly different look */
+.tree-table-row-cell:expanded {
+    -fx-background-color: #eef6f6;
+    -fx-font-weight: bold;
+}
+
+.tree-table-row-cell:selected,
+.tree-table-row-cell:filled:selected,
+.tree-table-row-cell:filled:selected:hover {
     -fx-background-color: #d0edee;
+    -fx-background-insets: 0;
     -fx-text-fill: -on-surface;
 }
 
@@ -369,10 +394,9 @@
     -fx-padding: 6 12;
 }
 
-/* Group header rows — slightly different look */
-.tree-table-row-cell:expanded {
-    -fx-background-color: #eef6f6;
-    -fx-font-weight: bold;
+.tree-table-row-cell:selected .tree-table-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -on-surface;
 }
 
 /* ============================================================
