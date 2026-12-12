@@ -4,10 +4,7 @@ import com.example.pr_1_file_dupe.service.FileScanner;
 import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.control.*;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -21,21 +18,25 @@ public class DashboardController {
     @FXML private Label     totalSavedLabel;
     @FXML private Label     groupsFoundLabel;
     @FXML private Label     scannedCountLabel;
+    
+    @FXML private ProgressBar scanProgressBar;
+    @FXML private Label       scanDetailsLabel;
+    @FXML private Label       scanCountLabel;
 
     public static Map<String, List<FileData>> lastScanResults;
     private Tooltip pathTooltip;
+    
+    private Task<Map<String, List<FileData>>> currentScanTask;
 
     @FXML
     public void initialize() {
         DataStore store = new DataStore();
 
-        // Load and display saved folder path
         String lastFolder = store.getLastFolder();
         if (lastFolder != null && !lastFolder.isEmpty()) {
             pathInputField.setText(lastFolder);
         }
 
-        // Add tooltip
         pathTooltip = new Tooltip();
         pathTooltip.setShowDelay(javafx.util.Duration.seconds(1));
         Tooltip.install(pathInputField, pathTooltip);
@@ -46,7 +47,6 @@ public class DashboardController {
             }
         });
 
-        // Display stats
         long savedBytes = Long.parseLong(store.getTotalSaved());
         String formattedSize = (savedBytes >= 1024L * 1024 * 1024)
                 ? String.format("%.1f GB", savedBytes / (1024.0 * 1024 * 1024))
@@ -97,25 +97,33 @@ public class DashboardController {
             return;
         }
 
-        new DataStore().setLastFolder(targetFolder);
+        prepareUIForScan(targetFolder);
 
-        loadingBox.setVisible(true);
-        scanButton.setDisable(true);
         System.out.println("🔍 Initializing scanner for: " + targetFolder);
 
-        Task<Map<String, List<FileData>>> scanTask = new Task<>() {
+        com.example.pr_1_file_dupe.utils.SoundManager.play(com.example.pr_1_file_dupe.utils.SoundManager.Sound.SCAN_START);
+        
+        currentScanTask = new Task<>() {
             @Override
             protected Map<String, List<FileData>> call() throws Exception {
                 FileScanner scanner = new FileScanner();
-                List<FileData> scannedFiles = scanner.scanDirectory(targetFolder);
-                return new DuplicateFinder().findDuplicates(scannedFiles);
+                List<FileData> scannedFiles = scanner.scanDirectory(targetFolder, path -> updateMessage(path));
+                
+                if (isCancelled()) return null;
+                
+                updateMessage("0:::Analyzing hashes for duplicates...");
+                
+                // 🔥 FIXED: Pass progress callback to DuplicateFinder!
+                return new DuplicateFinder().findDuplicates(scannedFiles, path -> updateMessage(path));
             }
         };
 
-        scanTask.setOnSucceeded(e -> handleScanSuccess(scanTask));
-        scanTask.setOnFailed(e -> handleScanFailure(scanTask));
+        attachWindowsListener(currentScanTask);
 
-        Thread t = new Thread(scanTask);
+        currentScanTask.setOnSucceeded(e -> handleScanSuccess(currentScanTask));
+        currentScanTask.setOnFailed(e -> handleScanFailure(currentScanTask));
+
+        Thread t = new Thread(currentScanTask);
         t.setDaemon(true);
         t.start();
     }
@@ -137,25 +145,36 @@ public class DashboardController {
             return;
         }
         
-        loadingBox.setVisible(true);
-        scanButton.setDisable(true);
-        System.out.println("🌐 Initializing FULL SYSTEM scan...");
+        prepareUIForScan("FULL SYSTEM");
 
-        Task<Map<String, List<FileData>>> scanTask = new Task<>() {
+        System.out.println("🌐 Initializing FULL SYSTEM scan...");
+        
+        com.example.pr_1_file_dupe.utils.SoundManager.play(com.example.pr_1_file_dupe.utils.SoundManager.Sound.SCAN_START);
+
+        currentScanTask = new Task<>() {
             @Override
             protected Map<String, List<FileData>> call() throws Exception {
                 FileScanner scanner = new FileScanner();
-                List<FileData> scannedFiles = scanner.scanFullSystem();
-                return new DuplicateFinder().findDuplicates(scannedFiles);
+                List<FileData> scannedFiles = scanner.scanFullSystem(path -> updateMessage(path));
+                
+                if (isCancelled()) return null;
+                
+                updateMessage("0:::Analyzing hashes for duplicates...");
+                
+                // 🔥 FIXED: Pass progress callback to DuplicateFinder!
+                return new DuplicateFinder().findDuplicates(scannedFiles, path -> updateMessage(path));
             }
         };
 
-        scanTask.setOnSucceeded(e -> {
-            Map<String, List<FileData>> duplicates = scanTask.getValue();
+        attachWindowsListener(currentScanTask);
+
+        currentScanTask.setOnSucceeded(e -> {
+            if (currentScanTask.isCancelled() || currentScanTask.getValue() == null) return;
+            
+            Map<String, List<FileData>> duplicates = currentScanTask.getValue();
             lastScanResults = duplicates;
 
-            int totalFiles = duplicates.values().stream()
-                    .mapToInt(List::size).sum();
+            int totalFiles = duplicates.values().stream().mapToInt(List::size).sum();
             new DataStore().updateStats(0, duplicates.size(), totalFiles);
 
             initialize();
@@ -163,81 +182,123 @@ public class DashboardController {
             loadingBox.setVisible(false);
             scanButton.setDisable(false);
 
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("System Scan Complete");
+            alert.setHeaderText("✅ Full system scan complete!");
+            alert.setContentText(
+                "Found " + duplicates.size() + " duplicate groups\n" +
+                "Total files: " + totalFiles + "\n\n" +
+                "💡 Next scan will be MUCH faster!"
+            );
+            alert.showAndWait();
+
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource(
-                        "/com/example/pr_1_file_dupe/fxml/dupelicate.fxml"));
-                Parent duplicatesScreen = loader.load();
-
-                BorderPane mainLayout = (BorderPane) pathInputField.getScene().getRoot();
-                mainLayout.setCenter(duplicatesScreen);
-
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setTitle("System Scan Complete");
-                alert.setHeaderText("✅ Full system scan complete!");
-                alert.setContentText(
-                    "Found " + duplicates.size() + " duplicate groups\n" +
-                    "Total files: " + totalFiles + "\n\n" +
-                    "💡 Next scan will be MUCH faster!"
-                );
-                alert.showAndWait();
-
+                javafx.scene.layout.BorderPane root = (javafx.scene.layout.BorderPane) pathInputField.getScene().getRoot();
+                javafx.scene.control.Button btnDup = (javafx.scene.control.Button) root.lookup("#btnDuplicates");
+                
+                if (btnDup != null) {
+                    btnDup.fire();
+                }
             } catch (Exception ex) {
-                ex.printStackTrace();
-                new Alert(Alert.AlertType.ERROR, 
-                    "Could not load results: " + ex.getMessage()).showAndWait();
+                System.out.println("Auto-switch failed, but scan data is saved.");
             }
         });
 
-        scanTask.setOnFailed(e -> handleScanFailure(scanTask));
+        currentScanTask.setOnFailed(e -> handleScanFailure(currentScanTask));
 
-        Thread t = new Thread(scanTask);
+        Thread t = new Thread(currentScanTask);
         t.setDaemon(true);
         t.start();
     }
-
-    private void handleScanSuccess(Task<Map<String, List<FileData>>> scanTask) {
-        Map<String, List<FileData>> duplicates = scanTask.getValue();
-        lastScanResults = duplicates;
-
-        int totalFiles = duplicates.values().stream()
-                .mapToInt(List::size).sum();
-        new DataStore().updateStats(0, duplicates.size(), totalFiles);
-
-        initialize();
-
-        loadingBox.setVisible(false);
-        scanButton.setDisable(false);
-
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(
-                    "/com/example/pr_1_file_dupe/fxml/dupelicate.fxml"));
-            Parent duplicatesScreen = loader.load();
-
-            BorderPane mainLayout = (BorderPane) pathInputField.getScene().getRoot();
-            mainLayout.setCenter(duplicatesScreen);
-
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Scan Complete");
-            alert.setHeaderText(null);
-            alert.setContentText("Found " + duplicates.size() + 
-                " duplicate groups with " + totalFiles + " total files.");
-            alert.showAndWait();
-
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            new Alert(Alert.AlertType.ERROR, 
-                "Could not load duplicates view: " + ex.getMessage()).showAndWait();
+    
+    @FXML
+    public void cancelScan(ActionEvent event) {
+        if (currentScanTask != null && currentScanTask.isRunning()) {
+            System.out.println("🛑 Scan cancelled by user.");
+            currentScanTask.cancel(true);
+            
+            loadingBox.setVisible(false);
+            scanButton.setDisable(false);
+            if (scanDetailsLabel != null) scanDetailsLabel.textProperty().unbind();
+            
+            new Alert(Alert.AlertType.INFORMATION, "Scan was successfully cancelled.").showAndWait();
         }
     }
 
-    private void handleScanFailure(Task<Map<String, List<FileData>>> scanTask) {
+    private void prepareUIForScan(String folder) {
+        if (!folder.equals("FULL SYSTEM")) {
+            new DataStore().setLastFolder(folder);
+        }
+        loadingBox.setVisible(true);
+        scanButton.setDisable(true);
+        if(scanDetailsLabel != null) {
+            scanDetailsLabel.textProperty().unbind(); 
+            scanDetailsLabel.setText("Name: Preparing...");
+            if (scanCountLabel != null) {
+                scanCountLabel.setText("Items scanned: 0");
+            }
+        }
+    }
+
+    private void attachWindowsListener(Task<?> scanTask) {
+        scanTask.messageProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && newVal.contains(":::")) {
+                String[] parts = newVal.split(":::");
+                javafx.application.Platform.runLater(() -> {
+                    if (scanCountLabel != null) scanCountLabel.setText("Items scanned: " + parts[0]);
+                    String path = parts[1];
+                    if (path.length() > 65) path = path.substring(0, 15) + "..." + path.substring(path.length() - 45);
+                    if (scanDetailsLabel != null) scanDetailsLabel.setText("Name: " + path);
+                });
+            } else {
+                javafx.application.Platform.runLater(() -> {
+                    if (scanDetailsLabel != null) scanDetailsLabel.setText(newVal);
+                });
+            }
+        });
+    }
+
+    private void handleScanSuccess(Task<Map<String, List<FileData>>> scanTask) {
+        if (scanTask.isCancelled() || scanTask.getValue() == null) return;
+        
+        Map<String, List<FileData>> duplicates = scanTask.getValue();
+        lastScanResults = duplicates;
+
+        int totalFiles = duplicates.values().stream().mapToInt(List::size).sum();
+        new DataStore().updateStats(0, duplicates.size(), totalFiles);
+
+        initialize();
         loadingBox.setVisible(false);
         scanButton.setDisable(false);
         
-        Throwable ex = scanTask.getException();
-        ex.printStackTrace();
+        if(scanDetailsLabel != null) {
+            scanDetailsLabel.textProperty().unbind();
+        }
+
+        com.example.pr_1_file_dupe.utils.SoundManager.play(com.example.pr_1_file_dupe.utils.SoundManager.Sound.SCAN_COMPLETE);
+
+        try {
+            javafx.scene.layout.BorderPane root = (javafx.scene.layout.BorderPane) pathInputField.getScene().getRoot();
+            javafx.scene.control.Button btnDup = (javafx.scene.control.Button) root.lookup("#btnDuplicates");
+            if (btnDup != null) btnDup.fire();
+        } catch (Exception ex) {
+            System.out.println("Auto-switch failed, but scan data is saved.");
+        }
+    }   
+
+    private void handleScanFailure(Task<Map<String, List<FileData>>> scanTask) {
+        if (scanTask.isCancelled()) return;
         
-        new Alert(Alert.AlertType.ERROR, 
-            "Scan failed: " + ex.getMessage()).showAndWait();
+        loadingBox.setVisible(false);
+        scanButton.setDisable(false);
+        
+        if(scanDetailsLabel != null) {
+            scanDetailsLabel.textProperty().unbind();
+        }
+        
+        Throwable ex = scanTask.getException();
+        if (ex != null) ex.printStackTrace();
+        
+        new Alert(Alert.AlertType.ERROR, "Scan failed: " + (ex != null ? ex.getMessage() : "Unknown error")).showAndWait();
     }
 }

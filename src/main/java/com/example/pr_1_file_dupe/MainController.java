@@ -6,15 +6,19 @@ import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Group;
 import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainController {
 
@@ -31,10 +35,23 @@ public class MainController {
     private Button  activeButton   = null;
     private boolean sidebarVisible = true;
     private double  currentZoom    = 1.0;
+    
+    // View Cache to make switching tabs instant
+    private Map<String, Parent> viewCache = new HashMap<>();
+    private Parent dashboardView = null;
+    private SettingsController settingsController = null;
+    
+    // IDE-STYLE ZOOM ENGINE
+    private ScrollPane masterScrollPane = new ScrollPane();
+    private Group zoomGroup = new Group();
+    private StackPane centerWrapper = new StackPane();
 
     @FXML
     public void initialize() {
-        // Apply theme immediately when scene is available
+        DataStore store = new DataStore();
+        com.example.pr_1_file_dupe.utils.SoundManager.setSoundEnabled(store.isSoundEnabled());
+        com.example.pr_1_file_dupe.utils.SoundManager.setVolume(store.getSoundVolume());
+
         if (mainLayout.getScene() != null) {
             ThemeManager.apply(mainLayout.getScene());
         } else {
@@ -44,55 +61,150 @@ public class MainController {
                 }
             });
         }
+
+        // ASSEMBLE THE MASTER SCROLL WRAPPER
+        centerWrapper.setMinWidth(0);
+        centerWrapper.getChildren().add(zoomGroup);
+        masterScrollPane.setContent(centerWrapper);
+        masterScrollPane.setFitToWidth(true);
+        masterScrollPane.setFitToHeight(true);
+        masterScrollPane.setMinWidth(0);
+        masterScrollPane.setStyle("-fx-background: -surface; -fx-background-color: transparent; -fx-border-color: transparent;");
+
         showFiles(null);
     }
 
-    @FXML public void showFiles(ActionEvent e) {
+    // PLACES ALL SCREENS SAFELY INSIDE THE ZOOM ENGINE
+    private void setMainContent(Parent view) {
+        if (!zoomGroup.getChildren().isEmpty() && zoomGroup.getChildren().get(0) instanceof javafx.scene.layout.Region prev) {
+            prev.prefWidthProperty().unbind();
+            prev.prefHeightProperty().unbind();
+        }
+        if (view instanceof javafx.scene.layout.Region region) {
+            region.prefWidthProperty().bind(
+                    javafx.beans.binding.Bindings.createDoubleBinding(
+                            () -> Math.max(0, masterScrollPane.getViewportBounds().getWidth()),
+                            masterScrollPane.viewportBoundsProperty()
+                    )
+            );
+            region.prefHeightProperty().bind(
+                    javafx.beans.binding.Bindings.createDoubleBinding(
+                            () -> Math.max(0, masterScrollPane.getViewportBounds().getHeight()),
+                            masterScrollPane.viewportBoundsProperty()
+                    )
+            );
+        }
+        zoomGroup.getChildren().setAll(view);
+        if (mainLayout.getCenter() != masterScrollPane) {
+            mainLayout.setCenter(masterScrollPane);
+        }
+    }
+
+    @FXML 
+    public void showFiles(ActionEvent e) {
         setActive(btnFiles);
-        loadScreen("/com/example/pr_1_file_dupe/fxml/dashboard.fxml");
+        com.example.pr_1_file_dupe.utils.SoundManager.play(com.example.pr_1_file_dupe.utils.SoundManager.Sound.NAVIGATION);
+        
+        try {
+            if (dashboardView == null) {
+                dashboardView = new FXMLLoader(getClass().getResource("/com/example/pr_1_file_dupe/fxml/dashboard.fxml")).load();
+            }
+            setMainContent(dashboardView);
+            applyZoom(); 
+        } catch (IOException ex) {
+            ex.printStackTrace();
+            showError("Error loading Dashboard: " + ex.getMessage());
+        }
     }
 
-    @FXML public void showDuplicates(ActionEvent e) {
+    @FXML 
+    public void showDuplicates(ActionEvent e) {
         setActive(btnDuplicates);
-        java.net.URL url = getClass().getResource("/com/example/pr_1_file_dupe/fxml/dupelicate.fxml");
-        if (url == null) { showError("dupelicate.fxml not found."); return; }
-        try { mainLayout.setCenter(new FXMLLoader(url).load()); } 
-        catch (Exception ex) { ex.printStackTrace(); showError("Error loading Duplicates: " + ex.getMessage()); }
+        loadScreen("/com/example/pr_1_file_dupe/fxml/duplicate.fxml");
     }
 
-    @FXML public void showCategories(ActionEvent e) {
-        setActive(btnCategories);
+    @FXML 
+    public void showCategories(ActionEvent e) {
         if (DashboardController.lastScanResults == null || DashboardController.lastScanResults.isEmpty()) {
             showError("Please run a scan from the Dashboard first.");
-            return;
+            return; 
         }
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/pr_1_file_dupe/fxml/categories.fxml"));
-            Parent screen = loader.load();
-            ((CategoriesController) loader.getController()).generateChart(DashboardController.lastScanResults);
-            mainLayout.setCenter(screen);
-        } catch (Exception ex) { showError("Error loading Categories: " + ex.getMessage()); }
+        setActive(btnCategories);
+        loadScreen("/com/example/pr_1_file_dupe/fxml/categories.fxml");
     }
-
-    @FXML public void showRecovery(ActionEvent e) {
+    
+    @FXML 
+    public void showRecovery(ActionEvent e) {
         setActive(btnRecovery);
         loadScreen("/com/example/pr_1_file_dupe/fxml/recovery.fxml");
     }
 
-    @FXML public void openSetting(ActionEvent e) {
+    @FXML 
+    public void openSetting(ActionEvent e) {
         setActive(btnSettings);
+        loadScreen("/com/example/pr_1_file_dupe/fxml/settings.fxml");
+    }
+
+    // THE MASTER LOAD METHOD: Handles Caching, Sound, and Zoom
+    private void loadScreen(String fxmlPath) {
+        com.example.pr_1_file_dupe.utils.SoundManager.play(com.example.pr_1_file_dupe.utils.SoundManager.Sound.NAVIGATION);
+        
         try {
-            java.net.URL settingsUrl = getClass().getResource("/com/example/pr_1_file_dupe/fxml/settings.fxml");
-            if (settingsUrl == null) { showError("settings.fxml not found."); return; }
-            FXMLLoader loader = new FXMLLoader(settingsUrl);
-            mainLayout.setCenter(loader.load());
-        } catch (IOException ex) { ex.printStackTrace(); showError("Error loading Settings: " + ex.getMessage()); }
+            if (!viewCache.containsKey(fxmlPath)) {
+                java.net.URL url = getClass().getResource(fxmlPath);
+                if (url == null) { 
+                    showError("File not found: " + fxmlPath); 
+                    return; 
+                }
+                
+                FXMLLoader loader = new FXMLLoader(url);
+                Parent screen = loader.load();
+                
+                // Inject chart data if it's the categories screen
+                if (fxmlPath.contains("categories")) {
+                    CategoriesController controller = loader.getController();
+                    if (controller != null && DashboardController.lastScanResults != null) {
+                        controller.generateChart(DashboardController.lastScanResults);
+                    }
+                } else if (fxmlPath.contains("settings")) {
+                    settingsController = loader.getController();
+                }
+                
+                viewCache.put(fxmlPath, screen);
+            }
+            
+            Parent activeScreen = viewCache.get(fxmlPath);
+            setMainContent(activeScreen);
+            applyZoom();
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("CRITICAL ERROR LOADING: " + fxmlPath);
+            showError("Error loading screen: " + e.getMessage());
+        }
     }
 
     @FXML
     public void toggleSidebar() {
-        // Shrink to 45px instead of 0 so the hamburger menu stays visible
-        double targetWidth = sidebarVisible ? 45 : 170;
+        // Plays a clean click sound every time the sidebar changes size
+        com.example.pr_1_file_dupe.utils.SoundManager.play(com.example.pr_1_file_dupe.utils.SoundManager.Sound.BUTTON_CLICK);
+
+        double currentWidth = sidebarPane.getWidth() > 0 ? sidebarPane.getWidth() : (sidebarVisible ? 170 : 64);
+        sidebarPane.setMinWidth(currentWidth);
+        sidebarPane.setPrefWidth(currentWidth);
+        sidebarPane.setMaxWidth(currentWidth);
+
+        double targetWidth = sidebarVisible ? 64 : 170;
+        if (targetWidth <= 64) {
+            if (!sidebarPane.getStyleClass().contains("sidebar-collapsed")) {
+                sidebarPane.getStyleClass().add("sidebar-collapsed");
+            }
+            if (btnFiles != null) btnFiles.setText("🗂");
+            if (btnDuplicates != null) btnDuplicates.setText("⧉");
+            if (btnCategories != null) btnCategories.setText("📊");
+            if (btnRecovery != null) btnRecovery.setText("♻");
+            if (btnSettings != null) btnSettings.setText("⚙");
+        }
 
         Timeline timeline = new Timeline(
                 new KeyFrame(Duration.millis(200),
@@ -101,22 +213,27 @@ public class MainController {
                         new KeyValue(sidebarPane.maxWidthProperty(), targetWidth)
                 )
         );
-
         timeline.setOnFinished(ev -> {
-            boolean nowVisible = targetWidth > 45;
-            btnFiles.setText(nowVisible      ? "🗂  Files"       : "🗂");
-            btnDuplicates.setText(nowVisible ? "⧉   Duplicates"  : "⧉");
-            btnCategories.setText(nowVisible ? "📊  Categories"  : "📊");
-            btnRecovery.setText(nowVisible   ? "♻  Recovery"    : "♻");
-            btnSettings.setText(nowVisible   ? "⚙  Settings"    : "⚙");
+            boolean nowVisible = targetWidth > 64;
+            if (nowVisible) {
+                sidebarPane.getStyleClass().remove("sidebar-collapsed");
+                if (btnFiles != null) btnFiles.setText("🗂  Files");
+                if (btnDuplicates != null) btnDuplicates.setText("⧉  Duplicates");
+                if (btnCategories != null) btnCategories.setText("📊  Categories");
+                if (btnRecovery != null) btnRecovery.setText("♻  Recovery");
+                if (btnSettings != null) btnSettings.setText("⚙  Settings");
+            }
         });
-
         sidebarVisible = !sidebarVisible;
         timeline.play();
     }
 
     @FXML public void menuOpenFolder() { showFiles(null); }
     @FXML public void menuNewScan() { showFiles(null); }
+    @FXML public void menuSelectAll() { System.out.println("Select All clicked"); }
+    @FXML public void menuDeselectAll() { System.out.println("Deselect All clicked"); }
+    @FXML public void menuDeleteSelected() { System.out.println("Delete Selected clicked"); }
+
     @FXML public void menuQuit() {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
         confirm.setTitle("Quit");
@@ -125,18 +242,24 @@ public class MainController {
         confirm.showAndWait().ifPresent(btn -> { if (btn == javafx.scene.control.ButtonType.OK) javafx.application.Platform.exit(); });
     }
 
-    @FXML public void menuSelectAll() { }
-    @FXML public void menuDeselectAll() { }
-    @FXML public void menuDeleteSelected() { }
-
     @FXML public void menuZoomIn() { currentZoom = Math.min(currentZoom + 0.1, 2.0); applyZoom(); }
     @FXML public void menuZoomOut() { currentZoom = Math.max(currentZoom - 0.1, 0.6); applyZoom(); }
     @FXML public void menuZoomReset() { currentZoom = 1.0; applyZoom(); }
 
+    @FXML
+    public void menuToggleTheme() {
+        com.example.pr_1_file_dupe.utils.SoundManager.play(com.example.pr_1_file_dupe.utils.SoundManager.Sound.BUTTON_CLICK);
+        ThemeManager.toggle(mainLayout.getScene());
+        if (settingsController != null) {
+            settingsController.syncThemeUI();
+        }
+    }
+
     private void applyZoom() {
-        if (mainLayout.getCenter() != null) {
-            mainLayout.getCenter().setScaleX(currentZoom);
-            mainLayout.getCenter().setScaleY(currentZoom);
+        if (!zoomGroup.getChildren().isEmpty()) {
+            javafx.scene.Node view = zoomGroup.getChildren().get(0);
+            view.setScaleX(currentZoom);
+            view.setScaleY(currentZoom);
         }
     }
 
@@ -144,7 +267,9 @@ public class MainController {
         try {
             java.net.URL aboutUrl = getClass().getResource("/com/example/pr_1_file_dupe/fxml/about.fxml");
             if (aboutUrl != null) {
-                mainLayout.setCenter(new FXMLLoader(aboutUrl).load());
+                Parent view = new FXMLLoader(aboutUrl).load();
+                setMainContent(view);
+                applyZoom();
             } else {
                 Alert about = new Alert(Alert.AlertType.INFORMATION);
                 about.setTitle("About");
@@ -157,17 +282,14 @@ public class MainController {
 
     @FXML
     public void menuReportBug() {
-        // 🔥 FIXED: Check OS to prevent GTK error trap crash on Linux
         try {
             String mailto = "mailto:x.tahaur@gmail.com,guptapraveen67984@gmail.com?subject=Bug%20Report";
             String os = System.getProperty("os.name").toLowerCase();
-            
             if (os.contains("win")) {
                 Runtime.getRuntime().exec("cmd /c start " + mailto);
             } else if (os.contains("mac")) {
                 Runtime.getRuntime().exec("open " + mailto);
             } else {
-                // Safely copy to clipboard on Linux
                 javafx.scene.input.ClipboardContent content = new javafx.scene.input.ClipboardContent();
                 content.putString("x.tahaur@gmail.com, guptapraveen67984@gmail.com");
                 javafx.scene.input.Clipboard.getSystemClipboard().setContent(content);
@@ -179,6 +301,8 @@ public class MainController {
     }
 
     private void setActive(Button clicked) {
+        if (clicked == null) return;
+        
         if (activeButton != null) {
             activeButton.getStyleClass().remove("nav-item-active");
             if (!activeButton.getStyleClass().contains("nav-item")) activeButton.getStyleClass().add("nav-item");
@@ -186,11 +310,6 @@ public class MainController {
         clicked.getStyleClass().remove("nav-item");
         if (!clicked.getStyleClass().contains("nav-item-active")) clicked.getStyleClass().add("nav-item-active");
         activeButton = clicked;
-    }
-
-    private void loadScreen(String fxmlPath) {
-        try { mainLayout.setCenter(new FXMLLoader(getClass().getResource(fxmlPath)).load()); } 
-        catch (IOException e) { showError("Error loading screen: " + fxmlPath); }
     }
 
     private void showError(String msg) {

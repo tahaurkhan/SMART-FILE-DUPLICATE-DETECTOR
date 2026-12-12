@@ -4,7 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane fx:id="mainLayout" prefHeight="650.0" prefWidth="920.0"
+<BorderPane fx:id="mainLayout" prefHeight="720.0" prefWidth="1150.0"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example.pr_1_file_dupe.MainController">
@@ -37,6 +37,7 @@
                     <MenuItem text="Reset Zoom" onAction="#menuZoomReset" accelerator="CTRL+0" />
                     <SeparatorMenuItem />
                     <MenuItem text="Toggle Sidebar" onAction="#toggleSidebar" accelerator="CTRL+B" />
+                    <MenuItem text="Toggle Dark / Light Mode" onAction="#menuToggleTheme" accelerator="CTRL+T" />
                 </items>
             </Menu>
 
@@ -57,16 +58,12 @@
     </top>
 
     <left>
-        <VBox fx:id="sidebarPane" spacing="6" prefWidth="170.0" BorderPane.alignment="CENTER">
-
-            <padding>
-                <Insets bottom="16" left="10" right="10" top="12"/>
-            </padding>
+        <VBox fx:id="sidebarPane" styleClass="sidebar" spacing="6" minWidth="170.0" prefWidth="170.0" maxWidth="170.0" BorderPane.alignment="CENTER">
 
             <Button fx:id="hamburgerBtn"
                     onAction="#toggleSidebar"
                     text="☰"
-                    style="-fx-background-color: transparent; -fx-font-size: 18px; -fx-cursor: hand; -fx-padding: 4 8;"
+                    style="-fx-background-color: transparent; -fx-text-fill: -on-surface; -fx-font-size: 18px; -fx-cursor: hand; -fx-padding: 4 0;"
                     maxWidth="Infinity" />
 
             <Separator style="-fx-padding: 4 0;" />

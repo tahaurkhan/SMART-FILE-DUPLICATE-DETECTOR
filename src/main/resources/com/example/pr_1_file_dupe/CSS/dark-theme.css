@@ -3,27 +3,80 @@
    ============================================================ */
 .root {
     /* The core color palette */
-    -primary:        #00BFA5;  /* Vibrant Teal */
-    -primary-light:  #003E36;  /* Deep Teal for hover states */
-    -primary-dark:   #008E7B;  
-    
-    -surface:        #121212;  /* Deep Charcoal (Main Content Area) */
-    -surface-card:   #1E1E1E;  /* Elevated elements (Tables, Cards) */
-    -surface-side:   #1A1A1A;  /* Sidebar and Menus */
-    
-    -on-surface:     #E0E0E0;  /* Off-white readable text */
-    -on-muted:       #9E9E9E;  /* Secondary/Muted text */
-    
-    -danger:         #CF6679;  /* Soft Red for dark mode */
-    -warning:        #FFB74D;
-    -success:        #81C784;
-    -info:           #64B5F6;
+    -primary:           #00BFA5;  /* Vibrant Teal */
+    -primary-light:     #003E36;  /* Deep Teal for hover states */
+    -primary-dark:      #008E7B;
+
+    -surface:           #121212;  /* Deep Charcoal (Main Content Area) */
+    -surface-card:      #1E1E1E;  /* Elevated elements (Tables, Cards) */
+    -surface-side:      #181818;  /* Sidebar and Menus */
+    -surface-subtle:    #252525;  /* Subtle nested containers */
+    -border-subtle:     #333333;
+
+    -on-surface:        #E0E0E0;  /* Off-white readable text */
+    -on-muted:          #9E9E9E;  /* Secondary/Muted text */
+
+    -btn-secondary-bg:  #2C2C2C;
+    -btn-secondary-text:#E0E0E0;
+    -pill-info-bg:      #162A38;
+    -pill-warn-bg:      #332714;
+    -pill-success-bg:   #163022;
+
+    -danger:            #CF6679;  /* Soft Red for dark mode */
+    -warning:           #FFB74D;
+    -success:           #81C784;
+    -info:              #64B5F6;
 
     -fx-background-color: -surface;
     -fx-font-family: "Segoe UI", "Ubuntu", "Helvetica Neue", sans-serif;
     -fx-font-size: 14px;
 }
 
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: -surface;
+}
+
+.toggle-button {
+    -fx-background-color: -btn-secondary-bg;
+    -fx-text-fill: -on-surface;
+}
+
+.toggle-button:selected {
+    -fx-background-color: -primary;
+    -fx-text-fill: #121212;
+}
+
+/* Fix Labels */
+.label {
+    -fx-text-fill: -on-surface;
+}
+
+/* Fix Table View for Dark Mode */
+.tree-table-view, .table-view {
+    -fx-background-color: -surface;
+    -fx-border-color: #333333;
+}
+
+.tree-table-row-cell, .table-row-cell {
+    -fx-background-color: -surface-card;
+    -fx-text-fill: -on-surface;
+}
+
+.tree-table-row-cell:odd, .table-row-cell:odd {
+    -fx-background-color: #252525;
+}
+
+.tree-table-row-cell:hover, .table-row-cell:hover {
+    -fx-background-color: -primary-light;
+}
+
+/* Fix Text Fields */
+.text-field {
+    -fx-background-color: #2c2c2c;
+    -fx-text-fill: white;
+    -fx-border-color: #444444;
+}
 /* Global Text */
 .label { -fx-text-fill: -on-surface; }
 .text-muted { -fx-text-fill: -on-muted; -fx-font-size: 12px; }
@@ -43,9 +96,15 @@
 /* Sidebar */
 .sidebar { 
     -fx-background-color: -surface-side; 
-    -fx-padding: 20 12 20 12; 
+    -fx-padding: 16 6 16 6; 
     -fx-border-color: transparent #2A2A2A transparent transparent;
     -fx-border-width: 0 1 0 0;
+}
+
+.sidebar-collapsed .nav-item,
+.sidebar-collapsed .nav-item-active {
+    -fx-padding: 10 0;
+    -fx-alignment: CENTER;
 }
 
 .nav-item {
@@ -183,9 +242,13 @@
 /* Toggle Buttons */
 .toggle-filter {
     -fx-background-color: -surface-card;
-    -fx-text-fill: -on-muted;
+    -fx-text-fill: -on-surface;
     -fx-background-radius: 20;
     -fx-border-color: #424242;
+    -fx-border-radius: 20;
+    -fx-padding: 5 14;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
 }
 
 .toggle-filter:hover {
@@ -250,6 +313,7 @@
 .tree-table-view { 
     -fx-background-color: -surface-card; 
     -fx-border-color: transparent; 
+    -fx-table-cell-border-color: transparent;
 }
 .tree-table-view .column-header { 
     -fx-background-color: -surface-side; 
@@ -272,12 +336,19 @@
 .tree-table-row-cell:hover { 
     -fx-background-color: -primary-light; 
 }
-.tree-table-row-cell:selected { 
+.tree-table-row-cell:selected,
+.tree-table-row-cell:filled:selected,
+.tree-table-row-cell:filled:selected:hover { 
     -fx-background-color: #004D40;
+    -fx-background-insets: 0;
 }
 .tree-table-row-cell .tree-table-cell { 
     -fx-text-fill: -on-surface; 
     -fx-padding: 6 12; 
+}
+.tree-table-row-cell:selected .tree-table-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -on-surface;
 }
 
 /* Table View */

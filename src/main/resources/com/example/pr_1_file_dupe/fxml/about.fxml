@@ -8,33 +8,33 @@
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example.pr_1_file_dupe.AboutController"
-            style="-fx-background-color: #f8fcfd;">
+            style="-fx-background: -surface; -fx-background-color: -surface;">
 
-<VBox spacing="30" style="-fx-padding: 40; -fx-background-color: #f8fcfd; -fx-alignment: CENTER;">
+<VBox spacing="30" style="-fx-padding: 40; -fx-background-color: -surface; -fx-alignment: CENTER;">
 
     <!-- App Header -->
-    <VBox alignment="CENTER" spacing="8" style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);">
+    <VBox alignment="CENTER" spacing="8" style="-fx-background-color: -surface-card; -fx-padding: 30; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.12), 10, 0, 0, 5);">
         <Label style="-fx-font-size: 36px;" text="🔍" />
-        <Label style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="Duplicate File Detector" />
-        <Label style="-fx-font-size: 16px; -fx-text-fill: #7f8c8d;" text="Version 1.0" />
-        <Label wrapText="true" style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d; -fx-text-alignment: center;" 
+        <Label style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: -on-surface;" text="Duplicate File Detector" />
+        <Label style="-fx-font-size: 16px; -fx-text-fill: -on-muted;" text="Version 1.0" />
+        <Label wrapText="true" style="-fx-font-size: 14px; -fx-text-fill: -on-muted; -fx-text-alignment: center;" 
                text="A smart tool to find and remove duplicate files from your system" />
     </VBox>
 
     <!-- Developers Section -->
-    <VBox spacing="20" style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);">
-        <Label style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="👨‍💻 Development Team" />
+    <VBox spacing="20" style="-fx-background-color: -surface-card; -fx-padding: 30; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.12), 10, 0, 0, 5);">
+        <Label style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -on-surface;" text="👨‍💻 Development Team" />
         
         <!-- Developer 1 -->
-        <VBox spacing="10" style="-fx-background-color: #f8fcfd; -fx-padding: 20; -fx-background-radius: 10;">
-            <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #006565;" text="Tahaur Nazrul Islam Khan" />
+        <VBox spacing="10" style="-fx-background-color: -surface-subtle; -fx-padding: 20; -fx-background-radius: 10;">
+            <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -primary;" text="Tahaur Nazrul Islam Khan" />
             <HBox spacing="8" alignment="CENTER_LEFT">
-                <Label style="-fx-font-size: 14px; -fx-text-fill: #2c3e50;" text="📧" />
-                <Label style="-fx-font-size: 14px; -fx-text-fill: #2c3e50;" text="x.tahaur@gmail.com" />
+                <Label style="-fx-font-size: 14px; -fx-text-fill: -on-surface;" text="📧" />
+                <Label style="-fx-font-size: 14px; -fx-text-fill: -on-surface;" text="x.tahaur@gmail.com" />
             </HBox>
             <HBox spacing="8" alignment="CENTER_LEFT">
-                <Label style="-fx-font-size: 14px; -fx-text-fill: #2c3e50;" text="📱" />
-                <Label style="-fx-font-size: 14px; -fx-text-fill: #2c3e50;" text="+91 9326964930" />
+                <Label style="-fx-font-size: 14px; -fx-text-fill: -on-surface;" text="📱" />
+                <Label style="-fx-font-size: 14px; -fx-text-fill: -on-surface;" text="+91 9326964930" />
             </HBox>
             
             <!-- Social Media Links -->
@@ -52,15 +52,15 @@
         </VBox>
 
         <!-- Developer 2 -->
-        <VBox spacing="10" style="-fx-background-color: #f8fcfd; -fx-padding: 20; -fx-background-radius: 10;">
-            <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #006565;" text="Gupta Praveen" />
+        <VBox spacing="10" style="-fx-background-color: -surface-subtle; -fx-padding: 20; -fx-background-radius: 10;">
+            <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -primary;" text="Gupta Praveen" />
             <HBox spacing="8" alignment="CENTER_LEFT">
-                <Label style="-fx-font-size: 14px; -fx-text-fill: #2c3e50;" text="📧" />
-                <Label style="-fx-font-size: 14px; -fx-text-fill: #2c3e50;" text="guptapraveen67984@gmail.com" />
+                <Label style="-fx-font-size: 14px; -fx-text-fill: -on-surface;" text="📧" />
+                <Label style="-fx-font-size: 14px; -fx-text-fill: -on-surface;" text="guptapraveen67984@gmail.com" />
             </HBox>
             <HBox spacing="8" alignment="CENTER_LEFT">
-                <Label style="-fx-font-size: 14px; -fx-text-fill: #2c3e50;" text="📱" />
-                <Label style="-fx-font-size: 14px; -fx-text-fill: #2c3e50;" text="+91 744 753 4511" />
+                <Label style="-fx-font-size: 14px; -fx-text-fill: -on-surface;" text="📱" />
+                <Label style="-fx-font-size: 14px; -fx-text-fill: -on-surface;" text="+91 744 753 4511" />
             </HBox>
             
             <!-- Social Media Links -->
@@ -79,33 +79,34 @@
     </VBox>
 
     <!-- Tech Stack -->
-    <VBox spacing="15" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);">
-        <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="🛠 Built With" />
+    <VBox spacing="15" style="-fx-background-color: -surface-card; -fx-padding: 20; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.12), 10, 0, 0, 5);">
+        <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -on-surface;" text="🛠 Built With" />
         <HBox spacing="15" alignment="CENTER">
-            <Label style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;" text="Java 25" />
-            <Label style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;" text="•" />
-            <Label style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;" text="JavaFX 21" />
-            <Label style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;" text="•" />
-            <Label style="-fx-font-size: 14px; -fx-text-fill: #7f8c8d;" text="Maven" />
+            <Label style="-fx-font-size: 14px; -fx-text-fill: -on-muted;" text="Java 21" />
+            <Label style="-fx-font-size: 14px; -fx-text-fill: -on-muted;" text="•" />
+            <Label style="-fx-font-size: 14px; -fx-text-fill: -on-muted;" text="JavaFX 21" />
+            <Label style="-fx-font-size: 14px; -fx-text-fill: -on-muted;" text="•" />
+            <Label style="-fx-font-size: 14px; -fx-text-fill: -on-muted;" text="Maven" />
         </HBox>
     </VBox>
 
     <!-- Keyboard Shortcuts -->
-    <VBox spacing="15" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);">
-        <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="⌨️ Keyboard Shortcuts" />
+    <VBox spacing="15" style="-fx-background-color: -surface-card; -fx-padding: 20; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.12), 10, 0, 0, 5);">
+        <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -on-surface;" text="⌨️ Keyboard Shortcuts" />
         <VBox spacing="5">
-            <Label style="-fx-font-size: 13px; -fx-text-fill: #7f8c8d;" text="Ctrl+O  →  Open Folder" />
-            <Label style="-fx-font-size: 13px; -fx-text-fill: #7f8c8d;" text="Ctrl+N  →  New Scan" />
-            <Label style="-fx-font-size: 13px; -fx-text-fill: #7f8c8d;" text="Ctrl+B  →  Toggle Sidebar" />
-            <Label style="-fx-font-size: 13px; -fx-text-fill: #7f8c8d;" text="Ctrl++  →  Zoom In" />
-            <Label style="-fx-font-size: 13px; -fx-text-fill: #7f8c8d;" text="Ctrl+-  →  Zoom Out" />
-            <Label style="-fx-font-size: 13px; -fx-text-fill: #7f8c8d;" text="Ctrl+0  →  Reset Zoom" />
-            <Label style="-fx-font-size: 13px; -fx-text-fill: #7f8c8d;" text="Ctrl+Q  →  Quit Application" />
+            <Label style="-fx-font-size: 13px; -fx-text-fill: -on-muted;" text="Ctrl+O  →  Open Folder" />
+            <Label style="-fx-font-size: 13px; -fx-text-fill: -on-muted;" text="Ctrl+N  →  New Scan" />
+            <Label style="-fx-font-size: 13px; -fx-text-fill: -on-muted;" text="Ctrl+B  →  Toggle Sidebar" />
+            <Label style="-fx-font-size: 13px; -fx-text-fill: -on-muted;" text="Ctrl+T  →  Toggle Dark / Light Mode" />
+            <Label style="-fx-font-size: 13px; -fx-text-fill: -on-muted;" text="Ctrl++  →  Zoom In" />
+            <Label style="-fx-font-size: 13px; -fx-text-fill: -on-muted;" text="Ctrl+-  →  Zoom Out" />
+            <Label style="-fx-font-size: 13px; -fx-text-fill: -on-muted;" text="Ctrl+0  →  Reset Zoom" />
+            <Label style="-fx-font-size: 13px; -fx-text-fill: -on-muted;" text="Ctrl+Q  →  Quit Application" />
         </VBox>
     </VBox>
 
     <!-- Copyright -->
-    <Label style="-fx-font-size: 12px; -fx-text-fill: #7f8c8d; -fx-padding: 20 0 0 0;" text="© 2026 Duplicate File Detector. All rights reserved." />
+    <Label style="-fx-font-size: 12px; -fx-text-fill: -on-muted; -fx-padding: 20 0 0 0;" text="© 2026 Duplicate File Detector. All rights reserved." />
 
 </VBox>
 </ScrollPane>

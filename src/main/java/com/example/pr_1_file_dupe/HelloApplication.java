@@ -114,13 +114,15 @@ public class HelloApplication extends Application {
                         getClass().getResource("/com/example/pr_1_file_dupe/fxml/main.fxml")
                 );
 
-                Scene mainScene = new Scene(loader.load(), 920, 650);
+                Scene mainScene = new Scene(loader.load(), 1150, 720);
 
                 // Apply theme
                 ThemeManager.apply(mainScene);
 
                 // Set title
                 primaryStage.setTitle("Duplicate File Detector");
+                primaryStage.setMinWidth(960);
+                primaryStage.setMinHeight(640);
 // ✅ SET APP ICON (TASKBAR + WINDOW)
                 if (finalLogoImage != null) {
                     primaryStage.getIcons().add(finalLogoImage);
